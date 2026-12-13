@@ -26,10 +26,7 @@ jobs:
           path: |
             Libraries
             ThirdParty
-          key: win64-deps-v5-${{ hashFiles('Telegram/build/prepare/prepare.py') }}
-          restore-keys: |
-            win64-deps-v4-
-            win64-deps-v3-
+          key: nexagram-win64-deps-v1-${{ hashFiles('Telegram/build/prepare/prepare.py') }}
 
       - name: Prepare dependencies
         working-directory: Telegram/build
@@ -37,7 +34,7 @@ jobs:
         run: |
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set VS_PATH=%%i
           call "%VS_PATH%\VC\Auxiliary\Build\vcvars64.bat"
-          python prepare\prepare.py
+          python prepare\prepare.py || exit /b 1
           for %%I in ("%GITHUB_WORKSPACE%\..\Libraries\win64") do set "LIBS_DIR=%%~fI"
           if not exist "%LIBS_DIR%\libwebp\out\release-static\x64\lib\libwebp.lib" (
             if not exist "%LIBS_DIR%\libwebp\Makefile.vc" (
@@ -67,9 +64,6 @@ jobs:
           for %%I in ("%GITHUB_WORKSPACE%\..\ThirdParty") do set "THIRDPARTY_DIR=%%~fI"
           for /d %%D in ("%LIBS_DIR%\*") do if not exist "%ROOT_LIBS_DIR%\%%~nxD" mklink /J "%ROOT_LIBS_DIR%\%%~nxD" "%%~fD"
           set "QT_DIR=%LIBS_DIR%\Qt-5.15.19"
-          if not exist "%QT_DIR%" set "QT_DIR=%ROOT_LIBS_DIR%\Qt-5.15.19"
-          dir "%LIBS_DIR%"
-          dir "%ROOT_LIBS_DIR%"
           set "PATH=%QT_DIR%\bin;%THIRDPARTY_DIR%\jom;%THIRDPARTY_DIR%\msys64\mingw64\bin;%PATH%"
           if exist out rmdir /S /Q out
           cmake -S . -B out -G "Visual Studio 17 2022" -A x64 -D TDESKTOP_API_ID=${{ secrets.API_ID }} -D TDESKTOP_API_HASH=${{ secrets.API_HASH }} -D DESKTOP_APP_QT6=OFF -D DESKTOP_APP_USE_PACKAGED=OFF -D DESKTOP_APP_QT_PATH="%QT_DIR:\=/%" -D CMAKE_PREFIX_PATH="%QT_DIR:\=/%" -D Qt5_DIR="%QT_DIR:\=/%/lib/cmake/Qt5"
