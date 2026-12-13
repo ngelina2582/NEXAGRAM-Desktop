@@ -32,6 +32,7 @@ jobs:
         working-directory: Telegram/build
         shell: cmd
         run: |
+          powershell -Command "(Get-Content prepare\prepare.py) -replace 'mingw-w64-x86_64-diffutils', 'diffutils' | Set-Content prepare\prepare.py"
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set VS_PATH=%%i
           call "%VS_PATH%\VC\Auxiliary\Build\vcvars64.bat"
           python prepare\prepare.py || exit /b 1
