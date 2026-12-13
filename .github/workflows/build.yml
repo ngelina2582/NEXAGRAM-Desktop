@@ -38,23 +38,6 @@ jobs:
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set VS_PATH=%%i
           call "%VS_PATH%\VC\Auxiliary\Build\vcvars64.bat"
           python prepare\prepare.py
-          for %%I in ("%GITHUB_WORKSPACE%\..\Libraries\win64") do set "LIBS_DIR=%%~fI"
-          if not exist "%LIBS_DIR%\libwebp\out\release-static\x64\lib\libwebp.lib" (
-            if not exist "%LIBS_DIR%\libwebp\Makefile.vc" (
-              rmdir /S /Q "%LIBS_DIR%\libwebp" 2>nul
-              git clone -b v1.6.0 https://github.com/webmproject/libwebp.git "%LIBS_DIR%\libwebp"
-            )
-            pushd "%LIBS_DIR%\libwebp"
-            nmake /f Makefile.vc CFG=debug-static OBJDIR=out RTLIBCFG=static all
-            nmake /f Makefile.vc CFG=release-static OBJDIR=out RTLIBCFG=static all
-            copy /Y out\release-static\x64\lib\libwebp.lib out\release-static\x64\lib\webp.lib
-            copy /Y out\release-static\x64\lib\libwebpdemux.lib out\release-static\x64\lib\webpdemux.lib
-            copy /Y out\release-static\x64\lib\libwebpmux.lib out\release-static\x64\lib\webpmux.lib
-            popd
-          )
-          if not exist "%LIBS_DIR%\libwebp\out\release-static\x86\lib\libwebp.lib" (
-            xcopy /E /I /Y "%LIBS_DIR%\libwebp\out\release-static\x64" "%LIBS_DIR%\libwebp\out\release-static\x86"
-          )
 
       - name: Configure CMake
         working-directory: Telegram
@@ -68,7 +51,8 @@ jobs:
           for /d %%D in ("%LIBS_DIR%\*") do if not exist "%ROOT_LIBS_DIR%\%%~nxD" mklink /J "%ROOT_LIBS_DIR%\%%~nxD" "%%~fD"
           set "QT_DIR=%LIBS_DIR%\Qt-5.15.19"
           set "PATH=%QT_DIR%\bin;%THIRDPARTY_DIR%\jom;%THIRDPARTY_DIR%\msys64\mingw64\bin;%PATH%"
-          configure.bat -D TDESKTOP_API_ID=${{ secrets.API_ID }} -D TDESKTOP_API_HASH=${{ secrets.API_HASH }} -D CMAKE_PREFIX_PATH="%QT_DIR:\=/%" -D Qt5_DIR="%QT_DIR:\=/%/lib/cmake/Qt5"
+          if exist ..\out rmdir /S /Q ..\out
+          configure.bat -D TDESKTOP_API_ID=${{ secrets.API_ID }} -D TDESKTOP_API_HASH=${{ secrets.API_HASH }} -D CMAKE_PREFIX_PATH="%QT_DIR:\=/%" -D Qt5_DIR="%QT_DIR:\=/%/lib/cmake/Qt5" -A x64
 
       - name: Build Release
         working-directory: Telegram
@@ -86,4 +70,3 @@ jobs:
         with:
           name: AyuGram-Windows-x64
           path: out/Release/*.exe
-          
