@@ -61,6 +61,7 @@ jobs:
           set "Platform=x64"
           set "VSCMD_ARG_TGT_ARCH=x64"
           set "BUILD_TARGET=win64"
+          set "QT=5.15.19"
           for %%I in ("%GITHUB_WORKSPACE%\..\Libraries\win64") do set "LIBS_DIR=%%~fI"
           for %%I in ("%GITHUB_WORKSPACE%\..\Libraries") do set "ROOT_LIBS_DIR=%%~fI"
           for %%I in ("%GITHUB_WORKSPACE%\..\ThirdParty") do set "THIRDPARTY_DIR=%%~fI"
