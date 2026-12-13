@@ -54,7 +54,6 @@ jobs:
           )
 
       - name: Configure CMake
-        working-directory: Telegram
         shell: cmd
         run: |
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set VS_PATH=%%i
@@ -68,11 +67,10 @@ jobs:
           for /d %%D in ("%LIBS_DIR%\*") do if not exist "%ROOT_LIBS_DIR%\%%~nxD" mklink /J "%ROOT_LIBS_DIR%\%%~nxD" "%%~fD"
           set "QT_DIR=%LIBS_DIR%\Qt-5.15.19"
           set "PATH=%QT_DIR%\bin;%THIRDPARTY_DIR%\jom;%THIRDPARTY_DIR%\msys64\mingw64\bin;%PATH%"
-          if exist ..\out rmdir /S /Q ..\out
-          cmake -S .. -B ..\out -G "Visual Studio 17 2022" -A x64 -D TDESKTOP_API_ID=${{ secrets.API_ID }} -D TDESKTOP_API_HASH=${{ secrets.API_HASH }} -D CMAKE_PREFIX_PATH="%QT_DIR:\=/%" -D Qt5_DIR="%QT_DIR:\=/%/lib/cmake/Qt5"
+          if exist out rmdir /S /Q out
+          cmake -S . -B out -G "Visual Studio 17 2022" -A x64 -D TDESKTOP_API_ID=${{ secrets.API_ID }} -D TDESKTOP_API_HASH=${{ secrets.API_HASH }} -D CMAKE_PREFIX_PATH="%QT_DIR:\=/%" -D Qt5_DIR="%QT_DIR:\=/%/lib/cmake/Qt5"
 
       - name: Build Release
-        working-directory: Telegram
         shell: cmd
         run: |
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set VS_PATH=%%i
@@ -81,7 +79,7 @@ jobs:
           for %%I in ("%GITHUB_WORKSPACE%\..\Libraries\win64") do set "LIBS_DIR=%%~fI"
           for %%I in ("%GITHUB_WORKSPACE%\..\ThirdParty") do set "THIRDPARTY_DIR=%%~fI"
           set "PATH=%LIBS_DIR%\Qt-5.15.19\bin;%THIRDPARTY_DIR%\jom;%THIRDPARTY_DIR%\msys64\mingw64\bin;%PATH%"
-          cmake --build ..\out --config Release
+          cmake --build out --config Release
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
