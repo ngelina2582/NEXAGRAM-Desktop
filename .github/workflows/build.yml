@@ -1,4 +1,4 @@
-namename: Build NEXAGRAM Desktop (Windows)
+name: Build NEXAGRAM Desktop (Windows)
 
 on:
   workflow_dispatch:
@@ -89,3 +89,4 @@ jobs:
         with:
           name: NEXAGRAM-Windows-x64
           path: out/Release/*.exe
+          
