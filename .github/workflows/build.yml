@@ -26,7 +26,9 @@ jobs:
           path: |
             Libraries
             ThirdParty
-          key: nexagram-win64-deps-v1-${{ hashFiles('Telegram/build/prepare/prepare.py') }}
+          key: nexagram-win64-deps-v2-${{ hashFiles('Telegram/build/prepare/prepare.py') }}
+          restore-keys: |
+            nexagram-win64-deps-v1-
 
       - name: Prepare dependencies
         working-directory: Telegram/build
@@ -67,7 +69,7 @@ jobs:
           set "QT_DIR=%LIBS_DIR%\Qt-5.15.19"
           set "PATH=%QT_DIR%\bin;%THIRDPARTY_DIR%\jom;%THIRDPARTY_DIR%\msys64\mingw64\bin;%PATH%"
           if exist out rmdir /S /Q out
-          cmake -S . -B out -G "Visual Studio 17 2022" -A x64 -D TDESKTOP_API_ID=${{ secrets.API_ID }} -D TDESKTOP_API_HASH=${{ secrets.API_HASH }} -D DESKTOP_APP_QT6=OFF -D DESKTOP_APP_USE_PACKAGED=OFF -D DESKTOP_APP_QT_PATH="%QT_DIR:\=/%" -D CMAKE_PREFIX_PATH="%QT_DIR:\=/%" -D Qt5_DIR="%QT_DIR:\=/%/lib/cmake/Qt5"
+          cmake -S . -B out -G "Visual Studio 17 2022" -A x64 -T host=x64 -D TDESKTOP_API_ID=${{ secrets.API_ID }} -D TDESKTOP_API_HASH=${{ secrets.API_HASH }} -D DESKTOP_APP_QT6=OFF -D DESKTOP_APP_USE_PACKAGED=OFF -D DESKTOP_APP_QT_PATH="%QT_DIR:\=/%" -D CMAKE_PREFIX_PATH="%QT_DIR:\=/%" -D Qt5_DIR="%QT_DIR:\=/%/lib/cmake/Qt5"
 
       - name: Build Release
         shell: cmd
@@ -78,7 +80,7 @@ jobs:
           for %%I in ("%GITHUB_WORKSPACE%\..\Libraries\win64") do set "LIBS_DIR=%%~fI"
           for %%I in ("%GITHUB_WORKSPACE%\..\ThirdParty") do set "THIRDPARTY_DIR=%%~fI"
           set "PATH=%LIBS_DIR%\Qt-5.15.19\bin;%THIRDPARTY_DIR%\jom;%THIRDPARTY_DIR%\msys64\mingw64\bin;%PATH%"
-          cmake --build out --config Release
+          cmake --build out --config Release -- /m:2 /p:CL_MPCount=2
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
