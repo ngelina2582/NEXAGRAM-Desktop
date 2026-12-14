@@ -31,6 +31,17 @@ jobs:
             nexagram-win64-deps-v2-
             nexagram-win64-deps-v1-
 
+      - name: Fix broken includes in ayu headers
+        shell: pwsh
+        run: |
+          $file = "Telegram/SourceFiles/ayu/utils/telegram_helpers.h"
+          if (Test-Path $file) {
+            $content = Get-Content $file -Raw
+            $content = $content -replace '#include\s*""', '#include "core/version.h"'
+            $content = $content -replace '#include\s*<>', '#include "core/version.h"'
+            Set-Content $file $content -NoNewline
+          }
+
       - name: Prepare dependencies
         working-directory: Telegram/build
         shell: cmd
@@ -89,4 +100,3 @@ jobs:
         with:
           name: NEXAGRAM-Windows-x64
           path: out/Release/*.exe
-          
