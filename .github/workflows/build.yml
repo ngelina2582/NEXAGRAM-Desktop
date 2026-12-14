@@ -1,4 +1,4 @@
-name: Build NEXAGRAM Desktop (Windows)
+namename: Build NEXAGRAM Desktop (Windows)
 
 on:
   workflow_dispatch:
@@ -26,8 +26,9 @@ jobs:
           path: |
             Libraries
             ThirdParty
-          key: nexagram-win64-deps-v2-${{ hashFiles('Telegram/build/prepare/prepare.py') }}
+          key: nexagram-win64-deps-v3-${{ hashFiles('Telegram/build/prepare/prepare.py') }}
           restore-keys: |
+            nexagram-win64-deps-v2-
             nexagram-win64-deps-v1-
 
       - name: Prepare dependencies
@@ -77,10 +78,11 @@ jobs:
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set VS_PATH=%%i
           call "%VS_PATH%\VC\Auxiliary\Build\vcvars64.bat"
           set "Platform=x64"
+          set "PreferredToolArchitecture=x64"
           for %%I in ("%GITHUB_WORKSPACE%\..\Libraries\win64") do set "LIBS_DIR=%%~fI"
           for %%I in ("%GITHUB_WORKSPACE%\..\ThirdParty") do set "THIRDPARTY_DIR=%%~fI"
           set "PATH=%LIBS_DIR%\Qt-5.15.19\bin;%THIRDPARTY_DIR%\jom;%THIRDPARTY_DIR%\msys64\mingw64\bin;%PATH%"
-          cmake --build out --config Release -- /m:2 /p:CL_MPCount=2
+          cmake --build out --config Release -- /m:1 /p:CL_MPCount=1 /p:PreferredToolArchitecture=x64
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
