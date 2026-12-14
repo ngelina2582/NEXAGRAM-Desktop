@@ -1,4 +1,4 @@
-// This is the source code of AyuGram for Desktop.
+// This is the source code of NEXAGRAM for Desktop.
 //
 // We do not and cannot prevent the use of our code,
 // but be respectful and credit the original author.
@@ -11,7 +11,7 @@
 #include "ayu/utils/rc_manager.h"
 #include "core/application.h"
 #include "data/data_media_types.h"
-#include "dialogs/dialogs_main_list.h"
+#include "dialogs/dialogs_main_list.h"f
 #include "info/profile/info_profile_badge.h"
 
 namespace Api {
